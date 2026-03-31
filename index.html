@@ -1,0 +1,142 @@
+<html>
+	<head>
+
+		<title>Fun and Games</title>
+
+<style>
+	#canvas {
+				background-color:black;
+						}
+</style>
+	</head>
+	<body>
+		<canvas id="canvas" width="1500" height="800"></canvas>
+
+		<script>
+	var canvas = document.getElementById("canvas");
+		var context = canvas.getContext("2d");
+
+			var OVERHANG = 50;
+				var OVERHANG_CREATION = 25;
+
+					var NUMBER_OF_DOTS = 100;
+						var NUMBER_OF_CONNECTIONS = 10;
+
+							var DOT_SIZE = 4;
+								var DOT_SPEED_X = 45;
+									var DOT_SPEED_Y = 20;
+
+										var allPoints = [];
+
+											function drawLine (beginPoint, endPoint) {
+														context.beginPath();
+																context.moveTo(beginPoint[0], beginPoint[1]);
+																		context.lineTo(endPoint[0], endPoint[1]);
+																				context.stroke();
+																					}
+
+	function drawPoint (location, size) {
+				context.fillStyle = "white";
+						context.beginPath();
+								context.arc(location[0], location[1], size, 0, 2*Math.PI);
+										context.fill();
+											}
+
+	function getNearestPoints (n) {
+				var newArray = allPoints;
+						newArray.forEach(function(anchor) {
+										//newArray.shift();
+										var temparray = [];
+													newArray.forEach(function(point) {
+														                temparray.push([[anchor.location[0], anchor.location[1]],[point.location[0], point.location[1]], Math.sqrt(Math.pow(point.location[0]-anchor.location[0], 2)+Math.pow(point.location[1]-anchor.location[1], 2))]);
+																			});
+																var sortedArray = temparray.sort(function(a, b){return a[2]-b[2]});
+
+
+																			var great = sortedArray[n][2];
+																			            var transpFactor = 1/great;
+
+																				    			sortedArray.slice(0,n).forEach(function (x) {
+																												context.strokeStyle = "rgb(255,255,255,"+(1-(transpFactor*x[2]))+")";
+																																drawLine(x[0], x[1])
+																																	            });
+																							        });
+							}
+
+	function createStartingDots (count) {
+				for (var d=1; d<=count; d++) {
+								var x = Math.floor((Math.random()*canvas.width)+1),
+									                y = Math.floor((Math.random()*canvas.height)+1),
+											                velx = (Math.random() < 0.5 ? -1 : 1)*0.01*Math.floor((Math.random()*DOT_SPEED_X)+1),
+													                vely = (Math.random() < 0.5 ? -1 : 1)*0.01*Math.floor((Math.random()*DOT_SPEED_Y)+1),
+															                size = DOT_SIZE;
+
+											var dot = new Object();
+														dot.location = [x,y];
+																	dot.speed = [velx,vely];
+																				dot.size = size;
+
+																							allPoints.push(dot);
+																									}
+				    }
+
+
+	function createRandomDot (going = "right") {
+		        var x = ((going === "bot" || going === "top") ? Math.floor((Math.random()*canvas.width)+1)-OVERHANG_CREATION : (going === "right") ? -1*OVERHANG_CREATION : canvas.width+OVERHANG_CREATION),
+			            y = ((going === "right" || going === "left") ? Math.floor((Math.random()*canvas.height)+1)-OVERHANG_CREATION : (going === "bot") ? -1*OVERHANG_CREATION : canvas.height+OVERHANG_CREATION),
+				                velx = (Math.random() < 0.5 ? -1 : 1)*(0.01*Math.floor((Math.random()*DOT_SPEED_X)+1)),
+						            vely = (Math.random() < 0.5 ? -1 : 1)*(0.01*Math.floor((Math.random()*DOT_SPEED_Y)+1)),
+							                size = DOT_SIZE;
+
+			        var dot = new Object();
+				        dot.location = [x,y];
+					        dot.speed = [velx,vely];
+						        dot.size = size;
+
+							        return dot;
+									}
+
+	function clearScreen () {
+				context.clearRect(0, 0, canvas.width, canvas.height);
+				    }
+
+	function main () {
+				clearScreen();
+						allPoints.forEach(function(entry) {
+							            entry.location[0]+=entry.speed[0];
+								    			entry.location[1]+=entry.speed[1];
+														if (entry.location[0]>canvas.width+OVERHANG) {
+																			var newDot = createRandomDot("right");
+																							entry.location = newDot.location;
+																											entry.speed = newDot.speed;
+																															entry.size = newDot.size;
+																															            } else if (entry.location[1]>canvas.height+OVERHANG) {
+																																	    				var newDot = createRandomDot("bot");
+																																									entry.location = newDot.location;
+																																													entry.speed = newDot.speed;
+																																																	entry.size = newDot.size;
+																																																	            } else if (entry.location[0]<-1*OVERHANG) {
+																																																			    				var newDot = createRandomDot("left");
+																																																											entry.location = newDot.location;
+																																																															entry.speed = newDot.speed;
+																																																																			entry.size = newDot.size;
+																																																																						} else if (entry.location[1]<-1*OVERHANG) {
+																																																																											var newDot = createRandomDot("top");
+																																																																															entry.location = newDot.location;
+																																																																																			entry.speed = newDot.speed;
+																																																																																							entry.size = newDot.size;
+																																																																																										}
+														            drawPoint(entry.location, entry.size);
+															            });
+								getNearestPoints(NUMBER_OF_CONNECTIONS);
+
+										requestAnimationFrame(main);
+											}
+
+	createStartingDots(NUMBER_OF_DOTS);
+
+		main();
+
+		</script>
+	</body>
+
